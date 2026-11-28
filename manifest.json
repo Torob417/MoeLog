@@ -1,11 +1,12 @@
 {
   "background_color": "#ffffff",
+  "description": "MoeLog personal log and timesheet web application.",
   "dir": "ltr",
   "display": "standalone",
-  "name": "torob417.github",
+  "name": "MoeLog",
   "orientation": "any",
-  "scope": "/.",
-  "short_name": "torob417.github",
+  "scope": "./",
+  "short_name": "MoeLog",
   "start_url": "./",
   "theme_color": "#04930b" , 
   "icons":[
