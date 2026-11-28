@@ -1,0 +1,36 @@
+Build a complete, self-contained offline-capable Android / mobile web application named "MoeLog" (package / bundle identifier: com.moe.moelog) for tracking daily work hours, breaks, statutory holidays, and semi-monthly pay periods from November 16, 2026 through December 31, 2027, using the provided JSON specification and dataset.
+
+CORE REQUIREMENTS & CONSTRAINTS:
+1. Language & Formatting:
+   - All visible UI labels, buttons, badges, statuses, modals, and print/PDF headers must be strictly in English (no Persian text anywhere in the UI).
+   - Display and accept ALL durations, targets, logged totals, remaining hours, and rule thresholds strictly in "HH:MM" format (zero decimal hours anywhere in the app, such as never showing "8.5h" or "6.17h" alongside "08:30" or "06:10").
+
+2. Visual Style & Navigation:
+   - BambooHR-inspired clean, spacious, high-readability mobile-first layout with fresh green accent (#329932), crisp white cards on soft slate background (#f4f6f8), and clear status highlights for Period Start, Period End, Today, and Stat Holidays.
+   - Four main tabs ("Log", "Periods", "Rules", "Profile") accessible via bottom navigation on mobile and top tabs on wider screens.
+
+3. Tab 1 — Log:
+   - Pay period selector dropdown ("PP-00 (Nov 16-30, 2026)" through "PP-26 (Dec 16-31, 2027)"), a "Today" jump button, and a "Period PDF" button.
+   - Summary strip for the active period showing ONLY three metrics in HH:MM: "Target", "Logged", and "Remaining" (calculated as max(0, targetMinutes - loggedMinutes)). Do not display monetary pay amounts on the main summary cards.
+   - Each day rendered as a clean card with:
+     * Date, weekday, boundary/today/holiday badges, and live worked duration in HH:MM.
+     * Day status selector: "Worked", "Stat Holiday" (auto-credits configured holiday duration, default 08:00), "Vacation", "Sick", and "Day Off".
+     * Four time inputs: "Morning In", "Morning Out", "Afternoon In", and "Afternoon Out" (supporting both same-day and overnight/24h rollover spans).
+     * Quick preset chips ("08:00-12:30 / 13:00-17:00", "Now -> Morn In", "Now -> Aft Out", "Clear").
+     * Per-day "Save" button (persists immediately and updates period totals and open modals) and "Undo" button to revert changes on that day.
+   - Break rule logic: A full shift with a valid break (for example an 8-hour day with a 30-minute break) must NOT trigger a red break alert. Only flag a break alert when continuous/worked shift duration exceeds the configured break threshold (default 05:00) without sufficient break duration (default 30m), such as a ~6h single shift with no break.
+
+4. Tab 2 — Periods:
+   - Cards for all 27 pay periods (PP-00 to PP-26) showing period status, target workdays/size, and "Target", "Logged", and "Remaining" in HH:MM.
+   - Tapping any period card opens a detailed Pay Period Breakdown & PDF modal containing Employer details and Employee details at the top of page one, summary metrics in HH:MM, a full daily breakdown table, and an "Export PDF" / print action with clean print styling.
+
+5. Tab 3 — Rules:
+   - Editable work & break rules (Break Threshold in HH:MM, Standard Break Target in minutes, Statutory Holiday Credit in HH:MM, Hourly Rate, Overtime toggle, Daily OT Threshold in HH:MM, OT Multiplier) with Save and Reset Defaults actions.
+   - Reminder toggles (Morning Clock-In, Break Check, End-of-Shift Clock-Out, Pay Period Summary).
+   - Appearance customization (accent color, font family, font scale) and JSON Export / Import backup/restore.
+
+6. Tab 4 — Profile:
+   - Employee profile (photo upload, name, role, location, contact) and Employer details (company name, address, payroll/report note) saved locally and rendered at the top of page one of every exported/printed pay period PDF.
+
+7. Persistence & Seed Data:
+   - Pre-populate all 27 pay periods, 15 statutory/public holidays, and 295 days from the JSON dataset so the app works immediately offline with zero missing data, and persist all edits locally in storage.

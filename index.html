@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#329932" />
+  <title>MoeLog</title>
+  <style>
+    :root {
+      --accent: #329932;
+      --accent-dark: #257525;
+      --accent-soft: #eaf6ea;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-scale: 1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: calc(15px * var(--font-scale));
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header.app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+    .brand-title { font-weight: 700; font-size: 18px; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .top-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .container {
+      max-width: 960px;
+      margin: 16px auto;
+      padding: 0 16px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    select, input[type="time"], input[type="text"], input[type="number"], textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .day-title { font-weight: 700; font-size: 15px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select { width: 100%; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .day-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .periods-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+    .period-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .period-card:hover { border-color: var(--accent); }
+    .period-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .section-card h3 { margin: 0 0 12px; font-size: 16px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 30;
+    }
+    @media (max-width: 720px) {
+      .top-tabs { display: none; }
+      .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .bottom-nav button {
+        border: none;
+        background: transparent;
+        padding: 10px 4px;
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .bottom-nav button.active { color: var(--accent); background: var(--accent-soft); }
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { background: #f9fafb; font-weight: 700; }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      right: 16px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 60;
+    }
+    .toast.show { display: block; }
+    @media print {
+      header.app-header, .bottom-nav, .toolbar, .no-print, .toast { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .modal-backdrop { position: static; background: #fff; display: block !important; padding: 0; }
+      .modal-panel { max-height: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">ML</div>
+        <div>
+          <div class="brand-title">MoeLog</div>
+          <div class="brand-sub">Nov 16, 2026 – Dec 31, 2027</div>
+        </div>
+      </div>
+      <div class="top-tabs">
+        <button class="tab-btn active" data-tab="log">Log</button>
+        <button class="tab-btn" data-tab="periods">Periods</button>
+        <button class="tab-btn" data-tab="rules">Rules</button>
+        <button class="tab-btn" data-tab="profile">Profile</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="appRoot"></main>
+
+  <nav class="bottom-nav">
+    <button class="active" data-tab="log">Log</button>
+    <button data-tab="periods">Periods</button>
+    <button data-tab="rules">Rules</button>
+    <button data-tab="profile">Profile</button>
+  </nav>
+
+  <div class="modal-backdrop" id="periodModal">
+    <div class="modal-panel" id="periodModalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SEED_DATA = {"appSpec": {"appName": "MoeLog", "packageId": "com.moe.moelog", "dateRangeStart": "2026-11-16", "dateRangeEnd": "2027-12-31", "timeFormat": "HH:MM", "noDecimals": true, "uiLanguage": "en", "theme": "BambooHR-inspired fresh green (#329932) and clean slate surfaces", "tabs": ["Log", "Periods", "Rules", "Profile"], "remainingHoursFormula": "max(0, targetMinutes - loggedMinutes)", "pdfIncludesEmployerHeaderOnPageOne": true}, "meta": {"appName": "Timesheet & Payroll Tracker", "dateRangeStart": "2026-11-16", "dateRangeEnd": "2027-12-31", "defaultHourlyRate": 30.0, "standardBreakRuleHours": 5.0, "standardLunchMinutes": 30, "holidayCreditHours": 8.0, "overtimeEnabled": false, "dailyOvertimeThresholdHours": 8.0, "periodOvertimeThresholdHours": 88.0, "overtimeMultiplier": 1.5, "doubleTimeMultiplier": 2.0}, "payPeriods": [{"label": "PP-00 (Nov 16-30, 2026)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-01 (Dec 01-15, 2026)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-02 (Dec 16-31, 2026)", "workdays": 12, "targetHours": 96.0, "periodSizeLabel": "96h Period"}, {"label": "PP-03 (Jan 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-04 (Jan 16-31, 2027)", "workdays": 10, "targetHours": 80.0, "periodSizeLabel": "80h Period"}, {"label": "PP-05 (Feb 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-06 (Feb 16-28, 2027)", "workdays": 9, "targetHours": 72.0, "periodSizeLabel": "72h Period"}, {"label": "PP-07 (Mar 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-08 (Mar 16-31, 2027)", "workdays": 12, "targetHours": 96.0, "periodSizeLabel": "96h Period"}, {"label": "PP-09 (Apr 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-10 (Apr 16-30, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-11 (May 01-15, 2027)", "workdays": 10, "targetHours": 80.0, "periodSizeLabel": "80h Period"}, {"label": "PP-12 (May 16-31, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-13 (Jun 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-14 (Jun 16-30, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-15 (Jul 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-16 (Jul 16-31, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-17 (Aug 01-15, 2027)", "workdays": 10, "targetHours": 80.0, "periodSizeLabel": "80h Period"}, {"label": "PP-18 (Aug 16-31, 2027)", "workdays": 12, "targetHours": 96.0, "periodSizeLabel": "96h Period"}, {"label": "PP-19 (Sep 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-20 (Sep 16-30, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-21 (Oct 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-22 (Oct 16-31, 2027)", "workdays": 10, "targetHours": 80.0, "periodSizeLabel": "80h Period"}, {"label": "PP-23 (Nov 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-24 (Nov 16-30, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-25 (Dec 01-15, 2027)", "workdays": 11, "targetHours": 88.0, "periodSizeLabel": "88h Period"}, {"label": "PP-26 (Dec 16-31, 2027)", "workdays": 12, "targetHours": 96.0, "periodSizeLabel": "96h Period"}], "holidays": [{"date": "2026-12-25", "name": "Christmas Day", "payPeriod": "PP-02 (Dec 16-31, 2026)", "creditedHours": 8.0}, {"date": "2026-12-26", "name": "Boxing Day", "payPeriod": "PP-02 (Dec 16-31, 2026)", "creditedHours": 8.0}, {"date": "2027-01-01", "name": "New Year's Day", "payPeriod": "PP-03 (Jan 01-15, 2027)", "creditedHours": 8.0}, {"date": "2027-02-15", "name": "BC Family Day", "payPeriod": "PP-05 (Feb 01-15, 2027)", "creditedHours": 8.0}, {"date": "2027-03-26", "name": "Good Friday", "payPeriod": "PP-08 (Mar 16-31, 2027)", "creditedHours": 8.0}, {"date": "2027-03-29", "name": "Easter Monday", "payPeriod": "PP-08 (Mar 16-31, 2027)", "creditedHours": 8.0}, {"date": "2027-05-24", "name": "Victoria Day", "payPeriod": "PP-12 (May 16-31, 2027)", "creditedHours": 8.0}, {"date": "2027-07-01", "name": "Canada Day", "payPeriod": "PP-15 (Jul 01-15, 2027)", "creditedHours": 8.0}, {"date": "2027-08-02", "name": "BC Day", "payPeriod": "PP-17 (Aug 01-15, 2027)", "creditedHours": 8.0}, {"date": "2027-09-06", "name": "Labour Day", "payPeriod": "PP-19 (Sep 01-15, 2027)", "creditedHours": 8.0}, {"date": "2027-09-30", "name": "National Day for Truth and Reconciliation", "payPeriod": "PP-20 (Sep 16-30, 2027)", "creditedHours": 8.0}, {"date": "2027-10-11", "name": "Thanksgiving Day", "payPeriod": "PP-21 (Oct 01-15, 2027)", "creditedHours": 8.0}, {"date": "2027-11-11", "name": "Remembrance Day", "payPeriod": "PP-23 (Nov 01-15, 2027)", "creditedHours": 8.0}, {"date": "2027-12-25", "name": "Christmas Day", "payPeriod": "PP-26 (Dec 16-31, 2027)", "creditedHours": 8.0}, {"date": "2027-12-27", "name": "Boxing Day Observed", "payPeriod": "PP-26 (Dec 16-31, 2027)", "creditedHours": 8.0}], "timesheetDays": [{"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-16", "day": "Mon", "boundary": "Period Start", "morningIn": "07:55", "morningOut": "12:40", "afternoonIn": "13:10", "afternoonOut": "17:10", "lunchMins": 30, "lunchStatus": "OK (30m)", "dailyHours": 8.75, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-17", "day": "Tue", "boundary": null, "morningIn": "07:53", "morningOut": "12:25", "afternoonIn": "12:55", "afternoonOut": "16:55", "lunchMins": 30, "lunchStatus": "OK (30m)", "dailyHours": 8.53, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-18", "day": "Wed", "boundary": null, "morningIn": "07:53", "morningOut": "12:37", "afternoonIn": "13:07", "afternoonOut": "17:24", "lunchMins": 30, "lunchStatus": "OK (30m)", "dailyHours": 9.02, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-19", "day": "Thu", "boundary": null, "morningIn": "07:50", "morningOut": "12:35", "afternoonIn": "13:05", "afternoonOut": "17:00", "lunchMins": 30, "lunchStatus": "OK (30m)", "dailyHours": 8.67, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-20", "day": "Fri", "boundary": null, "morningIn": "07:50", "morningOut": "14:00", "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "Single Shift", "dailyHours": 6.17, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-23", "day": "Mon", "boundary": null, "morningIn": "08:00", "morningOut": "12:35", "afternoonIn": "13:05", "afternoonOut": "17:03", "lunchMins": 30, "lunchStatus": "OK (30m)", "dailyHours": 8.55, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-24", "day": "Tue", "boundary": null, "morningIn": "07:55", "morningOut": "12:53", "afternoonIn": "13:23", "afternoonOut": "17:03", "lunchMins": 30, "lunchStatus": "OK (30m)", "dailyHours": 8.63, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-25", "day": "Wed", "boundary": null, "morningIn": "07:55", "morningOut": "12:38", "afternoonIn": "13:07", "afternoonOut": "17:03", "lunchMins": 29, "lunchStatus": "Short (29m)", "dailyHours": 8.65, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-26", "day": "Thu", "boundary": null, "morningIn": "07:53", "morningOut": "13:24", "afternoonIn": "13:57", "afternoonOut": "16:58", "lunchMins": 33, "lunchStatus": "Over (33m)", "dailyHours": 8.53, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-27", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-00 (Nov 16-30, 2026)", "date": "2026-11-30", "day": "Mon", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-01", "day": "Tue", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-02", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-03", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-04", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-07", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-08", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-09", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-10", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-11", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-14", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-01 (Dec 01-15, 2026)", "date": "2026-12-15", "day": "Tue", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-16", "day": "Wed", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-17", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-18", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-21", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-22", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-23", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-24", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-25", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Christmas Day"}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-28", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-29", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-30", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-02 (Dec 16-31, 2026)", "date": "2026-12-31", "day": "Thu", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-01", "day": "Fri", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "New Year's Day"}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-04", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-05", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-06", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-07", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-08", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-11", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-12", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-13", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-14", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-03 (Jan 01-15, 2027)", "date": "2027-01-15", "day": "Fri", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-18", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-19", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-20", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-21", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-22", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-25", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-26", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-27", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-28", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-04 (Jan 16-31, 2027)", "date": "2027-01-29", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-01", "day": "Mon", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-02", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-03", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-04", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-05", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-08", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-09", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-10", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-11", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-12", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-05 (Feb 01-15, 2027)", "date": "2027-02-15", "day": "Mon", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "BC Family Day"}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-16", "day": "Tue", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-17", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-18", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-19", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-22", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-23", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-24", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-25", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-06 (Feb 16-28, 2027)", "date": "2027-02-26", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-01", "day": "Mon", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-02", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-03", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-04", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-05", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-08", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-09", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-10", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-11", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-12", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-07 (Mar 01-15, 2027)", "date": "2027-03-15", "day": "Mon", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-16", "day": "Tue", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-17", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-18", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-19", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-22", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-23", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-24", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-25", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-26", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Good Friday"}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-29", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Easter Monday"}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-30", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-08 (Mar 16-31, 2027)", "date": "2027-03-31", "day": "Wed", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-01", "day": "Thu", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-02", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-05", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-06", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-07", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-08", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-09", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-12", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-13", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-14", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-09 (Apr 01-15, 2027)", "date": "2027-04-15", "day": "Thu", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-16", "day": "Fri", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-19", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-20", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-21", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-22", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-23", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-26", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-27", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-28", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-29", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-10 (Apr 16-30, 2027)", "date": "2027-04-30", "day": "Fri", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-03", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-04", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-05", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-06", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-07", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-10", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-11", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-12", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-13", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-11 (May 01-15, 2027)", "date": "2027-05-14", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-17", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-18", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-19", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-20", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-21", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-24", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Victoria Day"}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-25", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-26", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-27", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-28", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-12 (May 16-31, 2027)", "date": "2027-05-31", "day": "Mon", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-01", "day": "Tue", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-02", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-03", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-04", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-07", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-08", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-09", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-10", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-11", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-14", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-13 (Jun 01-15, 2027)", "date": "2027-06-15", "day": "Tue", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-16", "day": "Wed", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-17", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-18", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-21", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-22", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-23", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-24", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-25", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-28", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-29", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-14 (Jun 16-30, 2027)", "date": "2027-06-30", "day": "Wed", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-01", "day": "Thu", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Canada Day"}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-02", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-05", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-06", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-07", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-08", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-09", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-12", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-13", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-14", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-15 (Jul 01-15, 2027)", "date": "2027-07-15", "day": "Thu", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-16", "day": "Fri", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-19", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-20", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-21", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-22", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-23", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-26", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-27", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-28", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-29", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-16 (Jul 16-31, 2027)", "date": "2027-07-30", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-02", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "BC Day"}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-03", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-04", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-05", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-06", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-09", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-10", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-11", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-12", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-17 (Aug 01-15, 2027)", "date": "2027-08-13", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-16", "day": "Mon", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-17", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-18", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-19", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-20", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-23", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-24", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-25", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-26", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-27", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-30", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-18 (Aug 16-31, 2027)", "date": "2027-08-31", "day": "Tue", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-01", "day": "Wed", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-02", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-03", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-06", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Labour Day"}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-07", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-08", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-09", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-10", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-13", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-14", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-19 (Sep 01-15, 2027)", "date": "2027-09-15", "day": "Wed", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-16", "day": "Thu", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-17", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-20", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-21", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-22", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-23", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-24", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-27", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-28", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-29", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-20 (Sep 16-30, 2027)", "date": "2027-09-30", "day": "Thu", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "National Day for Truth and Reconciliation"}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-01", "day": "Fri", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-04", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-05", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-06", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-07", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-08", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-11", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Thanksgiving Day"}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-12", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-13", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-14", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-21 (Oct 01-15, 2027)", "date": "2027-10-15", "day": "Fri", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-18", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-19", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-20", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-21", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-22", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-25", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-26", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-27", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-28", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-22 (Oct 16-31, 2027)", "date": "2027-10-29", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-01", "day": "Mon", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-02", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-03", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-04", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-05", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-08", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-09", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-10", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-11", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Remembrance Day"}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-12", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-23 (Nov 01-15, 2027)", "date": "2027-11-15", "day": "Mon", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-16", "day": "Tue", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-17", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-18", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-19", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-22", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-23", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-24", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-25", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-26", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-29", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-24 (Nov 16-30, 2027)", "date": "2027-11-30", "day": "Tue", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-01", "day": "Wed", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-02", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-03", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-06", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-07", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-08", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-09", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-10", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-13", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-14", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-25 (Dec 01-15, 2027)", "date": "2027-12-15", "day": "Wed", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-16", "day": "Thu", "boundary": "Period Start", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-17", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-20", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-21", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-22", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-23", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-24", "day": "Fri", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-27", "day": "Mon", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": null, "lunchStatus": "Stat Holiday", "dailyHours": 8.0, "holidayName": "Boxing Day Observed"}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-28", "day": "Tue", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-29", "day": "Wed", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-30", "day": "Thu", "boundary": null, "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}, {"payPeriod": "PP-26 (Dec 16-31, 2027)", "date": "2027-12-31", "day": "Fri", "boundary": "Period End", "morningIn": null, "morningOut": null, "afternoonIn": null, "afternoonOut": null, "lunchMins": 0, "lunchStatus": "", "dailyHours": 0.0, "holidayName": null}]};
+    const STORAGE_KEY = "moelog_state_v1";
+
+    const DEFAULT_RULES = {
+      breakThresholdHHMM: "05:00",
+      standardBreakMinutes: 30,
+      holidayCreditHHMM: "08:00",
+      hourlyRate: SEED_DATA.meta?.defaultHourlyRate ?? 30,
+      overtimeEnabled: Boolean(SEED_DATA.meta?.overtimeEnabled ?? false),
+      dailyOvertimeThresholdHHMM: "08:00",
+      overtimeMultiplier: SEED_DATA.meta?.overtimeMultiplier ?? 1.5,
+      reminders: {
+        morningIn: true,
+        breakCheck: true,
+        afternoonOut: true,
+        periodSummary: true
+      },
+      appearance: {
+        accent: "#329932",
+        fontFamily: "sans",
+        fontScale: 1
+      }
+    };
+
+    const DEFAULT_PROFILE = {
+      photoDataUrl: "",
+      employeeName: "Mohammad Zare",
+      role: "Electrical Engineering & Panel Fabrication",
+      location: "Langley Township, BC",
+      contact: "",
+      employerName: "Doyen Engineering Ltd.",
+      employerAddress: "British Columbia, Canada",
+      payrollNote: "Standard semi-monthly timesheet summary."
+    };
+
+    function hhmmToMinutes(hhmm, fallback = 0) {
+      if (!hhmm || typeof hhmm !== "string") return fallback;
+      const m = hhmm.trim().match(/^(\d{1,3}):(\d{2})$/);
+      if (!m) return fallback;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
+    function minutesToHHMM(mins) {
+      const total = Math.max(0, Math.round(mins || 0));
+      const h = Math.floor(total / 60);
+      const mm = total % 60;
+      return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    }
+
+    function parseClockMinutes(val) {
+      if (!val || typeof val !== "string") return null;
+      const m = val.match(/^(\d{2}):(\d{2})$/);
+      if (!m) return null;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
+    function spanMinutes(startStr, endStr) {
+      const s = parseClockMinutes(startStr);
+      const e = parseClockMinutes(endStr);
+      if (s === null || e === null) return 0;
+      return e >= s ? (e - s) : (e + 1440 - s);
+    }
+
+    function gapMinutes(outStr, inStr) {
+      const o = parseClockMinutes(outStr);
+      const i = parseClockMinutes(inStr);
+      if (o === null || i === null) return 0;
+      return i >= o ? (i - o) : (i + 1440 - o);
+    }
+
+    function normalizeDay(raw, holidayMap) {
+      const holName = raw.holidayName || holidayMap[raw.date] || null;
+      let status = raw.status || "Worked";
+      if (!raw.status) {
+        if (raw.lunchStatus === "Stat Holiday" || holName) {
+          status = (raw.morningIn || raw.afternoonIn) ? "Worked" : "Stat Holiday";
+        } else if (!raw.morningIn && !raw.morningOut && !raw.afternoonIn && !raw.afternoonOut && (!raw.dailyHours || raw.dailyHours === 0)) {
+          status = "Day Off";
+        }
+      }
+      let manualMinutes = raw.manualMinutes ?? null;
+      if (manualMinutes === null && raw.dailyHours && !raw.morningIn && !raw.afternoonIn) {
+        manualMinutes = Math.round(raw.dailyHours * 60);
+      }
+      return {
+        payPeriod: raw.payPeriod,
+        date: raw.date,
+        day: raw.day,
+        boundary: raw.boundary || null,
+        status,
+        holidayName: holName,
+        morningIn: raw.morningIn || "",
+        morningOut: raw.morningOut || "",
+        afternoonIn: raw.afternoonIn || "",
+        afternoonOut: raw.afternoonOut || "",
+        manualMinutes
+      };
+    }
+
+    function buildInitialState() {
+      const holidayMap = {};
+      (SEED_DATA.holidays || []).forEach(h => { holidayMap[h.date] = h.name; });
+      const days = (SEED_DATA.timesheetDays || []).map(d => normalizeDay(d, holidayMap));
+      const periods = SEED_DATA.payPeriods || [];
+      return {
+        activeTab: "log",
+        selectedPeriod: periods[0]?.label || "",
+        rules: JSON.parse(JSON.stringify(DEFAULT_RULES)),
+        profile: JSON.parse(JSON.stringify(DEFAULT_PROFILE)),
+        days
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.days) && saved.days.length > 0) {
+          return {
+            ...buildInitialState(),
+            ...saved,
+            rules: { ...DEFAULT_RULES, ...(saved.rules || {}), reminders: { ...DEFAULT_RULES.reminders, ...(saved.rules?.reminders || {}) }, appearance: { ...DEFAULT_RULES.appearance, ...(saved.rules?.appearance || {}) } },
+            profile: { ...DEFAULT_PROFILE, ...(saved.profile || {}) }
+          };
+        }
+      } catch (e) {}
+      return buildInitialState();
+    }
+
+    let state = loadState();
+    let modalPeriodLabel = null;
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyAppearance();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function applyAppearance() {
+      const app = state.rules.appearance || DEFAULT_RULES.appearance;
+      document.documentElement.style.setProperty("--accent", app.accent || "#329932");
+      document.documentElement.style.setProperty("--font-scale", String(app.fontScale || 1));
+      const fontMap = {
+        sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        serif: 'Georgia, Cambria, "Times New Roman", serif',
+        mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+      };
+      document.documentElement.style.setProperty("--font-sans", fontMap[app.fontFamily] || fontMap.sans);
+    }
+
+    function computeDayMetrics(day) {
+      const holidayMins = hhmmToMinutes(state.rules.holidayCreditHHMM, 480);
+      const breakThresholdMins = hhmmToMinutes(state.rules.breakThresholdHHMM, 300);
+      const standardBreakMins = Number(state.rules.standardBreakMinutes ?? 30);
+
+      if (day.status === "Stat Holiday") {
+        return { loggedMinutes: holidayMins, breakWarning: false, breakInfo: "Holiday Credit" };
+      }
+      if (day.status === "Vacation" || day.status === "Sick" || day.status === "Day Off") {
+        return { loggedMinutes: 0, breakWarning: false, breakInfo: day.status };
+      }
+
+      const mSpan = spanMinutes(day.morningIn, day.morningOut);
+      const aSpan = spanMinutes(day.afternoonIn, day.afternoonOut);
+      let workedMins = mSpan + aSpan;
+
+      if (workedMins === 0 && typeof day.manualMinutes === "number") {
+        workedMins = day.manualMinutes;
+      }
+
+      let breakMins = 0;
+      if (day.morningOut && day.afternoonIn) {
+        breakMins = gapMinutes(day.morningOut, day.afternoonIn);
+      }
+
+      let breakWarning = false;
+      let breakInfo = breakMins > 0 ? `Break ${breakMins}m` : "No break logged";
+
+      if (workedMins > breakThresholdMins) {
+        if (!day.morningOut || !day.afternoonIn || breakMins < standardBreakMins) {
+          breakWarning = true;
+          breakInfo = `Break alert (${breakMins}m / ${standardBreakMins}m req)`;
+        }
+      }
+
+      return { loggedMinutes: workedMins, breakWarning, breakInfo };
+    }
+
+    function getPeriodStats(periodLabel) {
+      const pMeta = (SEED_DATA.payPeriods || []).find(p => p.label === periodLabel);
+      const targetMinutes = Math.round((pMeta?.targetHours ?? 88) * 60);
+      const pDays = state.days.filter(d => d.payPeriod === periodLabel);
+      let loggedMinutes = 0;
+      const enriched = pDays.map(d => {
+        const m = computeDayMetrics(d);
+        loggedMinutes += m.loggedMinutes;
+        return { day: d, metrics: m };
+      });
+      const remainingMinutes = Math.max(0, targetMinutes - loggedMinutes);
+      return {
+        meta: pMeta,
+        targetMinutes,
+        loggedMinutes,
+        remainingMinutes,
+        items: enriched
+      };
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      persistState();
+      document.querySelectorAll(".tab-btn, .bottom-nav button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      render();
+    }
+
+    document.querySelectorAll(".tab-btn, .bottom-nav button").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function render() {
+      applyAppearance();
+      const root = document.getElementById("appRoot");
+      if (state.activeTab === "log") renderLogTab(root);
+      else if (state.activeTab === "periods") renderPeriodsTab(root);
+      else if (state.activeTab === "rules") renderRulesTab(root);
+      else if (state.activeTab === "profile") renderProfileTab(root);
+
+      if (modalPeriodLabel) {
+        renderPeriodModal(modalPeriodLabel);
+      }
+    }
+
+    function renderLogTab(root) {
+      const periods = SEED_DATA.payPeriods || [];
+      const activePeriod = state.selectedPeriod || periods[0]?.label || "";
+      const stats = getPeriodStats(activePeriod);
+
+      const optionsHtml = periods.map(p =>
+        `<option value="${p.label}" ${p.label === activePeriod ? "selected" : ""}>${p.label}</option>`
+      ).join("");
+
+      const daysHtml = stats.items.map(({ day, metrics }) => {
+        const badges = [];
+        if (day.boundary) badges.push(`<span class="badge badge-info">${day.boundary}</span>`);
+        if (day.holidayName) badges.push(`<span class="badge">${day.holidayName}</span>`);
+        if (metrics.breakWarning) badges.push(`<span class="badge badge-danger">${metrics.breakInfo}</span>`);
+        else if (metrics.loggedMinutes > 0 && day.status === "Worked") badges.push(`<span class="badge">${metrics.breakInfo}</span>`);
+
+        return `
+          <div class="day-card" data-date="${day.date}">
+            <div class="day-top">
+              <div>
+                <span class="day-title">${day.date} (${day.day})</span>
+                <div class="badges" style="margin-top:4px">${badges.join("")}</div>
+              </div>
+              <div style="font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;">${minutesToHHMM(metrics.loggedMinutes)}</div>
+            </div>
+
+            <div class="time-grid">
+              <div class="field">
+                <label>Status</label>
+                <select class="inp-status">
+                  ${["Worked", "Stat Holiday", "Vacation", "Sick", "Day Off"].map(st =>
+                    `<option value="${st}" ${day.status === st ? "selected" : ""}>${st}</option>`
+                  ).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label>Morning In</label>
+                <input type="time" class="inp-min" value="${day.morningIn || ""}" />
+              </div>
+              <div class="field">
+                <label>Morning Out</label>
+                <input type="time" class="inp-mout" value="${day.morningOut || ""}" />
+              </div>
+              <div class="field">
+                <label>Afternoon In</label>
+                <input type="time" class="inp-ain" value="${day.afternoonIn || ""}" />
+              </div>
+              <div class="field">
+                <label>Afternoon Out</label>
+                <input type="time" class="inp-aout" value="${day.afternoonOut || ""}" />
+              </div>
+            </div>
+
+            <div class="chips">
+              <button type="button" class="chip preset-std">08:00-12:30 / 13:00-17:00</button>
+              <button type="button" class="chip preset-now-in">Now -&gt; Morn In</button>
+              <button type="button" class="chip preset-now-out">Now -&gt; Aft Out</button>
+              <button type="button" class="chip preset-clear">Clear</button>
+            </div>
+
+            <div class="day-actions">
+              <button type="button" class="btn btn-undo">Undo</button>
+              <button type="button" class="btn btn-primary btn-save">Save</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <div class="toolbar">
+          <select id="periodSelect" style="flex:1;min-width:210px">${optionsHtml}</select>
+          <button type="button" class="btn" id="btnToday">Today</button>
+          <button type="button" class="btn btn-primary" id="btnPeriodPdf">Period PDF</button>
+        </div>
+
+        <div class="summary-strip">
+          <div class="stat-card">
+            <div class="stat-label">Target</div>
+            <div class="stat-value">${minutesToHHMM(stats.targetMinutes)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Logged</div>
+            <div class="stat-value">${minutesToHHMM(stats.loggedMinutes)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Remaining</div>
+            <div class="stat-value">${minutesToHHMM(stats.remainingMinutes)}</div>
+          </div>
+        </div>
+
+        <div id="daysList">${daysHtml}</div>
+      `;
+
+      document.getElementById("periodSelect").addEventListener("change", (e) => {
+        state.selectedPeriod = e.target.value;
+        persistState();
+        render();
+      });
+
+      document.getElementById("btnToday").addEventListener("click", () => {
+        const now = new Date();
+        const iso = now.toISOString().slice(0, 10);
+        const match = state.days.find(d => d.date === iso) || state.days[0];
+        if (match) {
+          state.selectedPeriod = match.payPeriod;
+          persistState();
+          render();
+          const targetEl = document.querySelector(`.day-card[data-date="${match.date}"]`);
+          if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      document.getElementById("btnPeriodPdf").addEventListener("click", () => {
+        openPeriodModal(activePeriod);
+      });
+
+      document.querySelectorAll(".day-card").forEach(card => {
+        const dateStr = card.dataset.date;
+        const idx = state.days.findIndex(d => d.date === dateStr);
+        if (idx === -1) return;
+
+        const stEl = card.querySelector(".inp-status");
+        const mInEl = card.querySelector(".inp-min");
+        const mOutEl = card.querySelector(".inp-mout");
+        const aInEl = card.querySelector(".inp-ain");
+        const aOutEl = card.querySelector(".inp-aout");
+
+        card.querySelector(".preset-std").addEventListener("click", () => {
+          stEl.value = "Worked";
+          mInEl.value = "08:00";
+          mOutEl.value = "12:30";
+          aInEl.value = "13:00";
+          aOutEl.value = "17:00";
+        });
+
+        card.querySelector(".preset-now-in").addEventListener("click", () => {
+          const now = new Date();
+          const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+          stEl.value = "Worked";
+          mInEl.value = hhmm;
+        });
+
+        card.querySelector(".preset-now-out").addEventListener("click", () => {
+          const now = new Date();
+          const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+          stEl.value = "Worked";
+          aOutEl.value = hhmm;
+        });
+
+        card.querySelector(".preset-clear").addEventListener("click", () => {
+          mInEl.value = "";
+          mOutEl.value = "";
+          aInEl.value = "";
+          aOutEl.value = "";
+          state.days[idx].manualMinutes = 0;
+        });
+
+        card.querySelector(".btn-save").addEventListener("click", () => {
+          state.days[idx] = {
+            ...state.days[idx],
+            status: stEl.value,
+            morningIn: mInEl.value || "",
+            morningOut: mOutEl.value || "",
+            afternoonIn: aInEl.value || "",
+            afternoonOut: aOutEl.value || "",
+            manualMinutes: null
+          };
+          persistState();
+          showToast(`Saved ${dateStr}`);
+          render();
+        });
+
+        card.querySelector(".btn-undo").addEventListener("click", () => {
+          render();
+          showToast(`Reverted unsaved edits for ${dateStr}`);
+        });
+      });
+    }
+
+    function renderPeriodsTab(root) {
+      const cards = (SEED_DATA.payPeriods || []).map(p => {
+        const st = getPeriodStats(p.label);
+        const statusLabel = st.remainingMinutes === 0 && st.loggedMinutes > 0 ? "Complete" : (st.loggedMinutes > 0 ? "In Progress" : "Open");
+        return `
+          <div class="period-card" data-period="${p.label}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${p.label}</strong>
+              <span class="badge">${statusLabel}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${p.workdays} Workdays • ${p.periodSizeLabel}</div>
+            <div class="period-metrics">
+              <div><span style="color:var(--muted)">Target</span><br><strong>${minutesToHHMM(st.targetMinutes)}</strong></div>
+              <div><span style="color:var(--muted)">Logged</span><br><strong>${minutesToHHMM(st.loggedMinutes)}</strong></div>
+              <div><span style="color:var(--muted)">Remaining</span><br><strong>${minutesToHHMM(st.remainingMinutes)}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <h2 style="margin:0 0 12px;font-size:18px;">Pay Periods (27 Periods)</h2>
+        <div class="periods-grid">${cards}</div>
+      `;
+
+      document.querySelectorAll(".period-card").forEach(c => {
+        c.addEventListener("click", () => openPeriodModal(c.dataset.period));
+      });
+    }
+
+    function renderRulesTab(root) {
+      const r = state.rules;
+      root.innerHTML = `
+        <div class="section-card">
+          <h3>Work & Break Rules</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Break Threshold (HH:MM)</label>
+              <input type="text" id="rBreakThreshold" value="${r.breakThresholdHHMM}" />
+            </div>
+            <div class="field">
+              <label>Standard Break Target (Minutes)</label>
+              <input type="number" id="rBreakMins" value="${r.standardBreakMinutes}" min="0" />
+            </div>
+            <div class="field">
+              <label>Statutory Holiday Credit (HH:MM)</label>
+              <input type="text" id="rHolidayCredit" value="${r.holidayCreditHHMM}" />
+            </div>
+            <div class="field">
+              <label>Hourly Rate</label>
+              <input type="number" id="rHourlyRate" value="${r.hourlyRate}" step="0.5" />
+            </div>
+            <div class="field">
+              <label>Daily OT Threshold (HH:MM)</label>
+              <input type="text" id="rDailyOt" value="${r.dailyOvertimeThresholdHHMM}" />
+            </div>
+            <div class="field">
+              <label>OT Multiplier</label>
+              <input type="number" id="rOtMult" value="${r.overtimeMultiplier}" step="0.1" />
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <label><input type="checkbox" id="rOtEnabled" ${r.overtimeEnabled ? "checked" : ""} /> Enable Overtime Calculation</label>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnSaveRules">Save Rules</button>
+            <button type="button" class="btn" id="btnResetRules">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>Reminders</h3>
+          <label style="display:block;margin-bottom:6px;"><input type="checkbox" id="remMorning" ${r.reminders.morningIn ? "checked" : ""} /> Morning Clock-In</label>
+          <label style="display:block;margin-bottom:6px;"><input type="checkbox" id="remBreak" ${r.reminders.breakCheck ? "checked" : ""} /> Break Check</label>
+          <label style="display:block;margin-bottom:6px;"><input type="checkbox" id="remAfternoon" ${r.reminders.afternoonOut ? "checked" : ""} /> End-of-Shift Clock-Out</label>
+          <label style="display:block;"><input type="checkbox" id="remSummary" ${r.reminders.periodSummary ? "checked" : ""} /> Pay Period Summary</label>
+        </div>
+
+        <div class="section-card">
+          <h3>Appearance & Backup</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Accent Color</label>
+              <input type="text" id="appAccent" value="${r.appearance.accent}" />
+            </div>
+            <div class="field">
+              <label>Font Family</label>
+              <select id="appFont">
+                <option value="sans" ${r.appearance.fontFamily === "sans" ? "selected" : ""}>Sans</option>
+                <option value="serif" ${r.appearance.fontFamily === "serif" ? "selected" : ""}>Serif</option>
+                <option value="mono" ${r.appearance.fontFamily === "mono" ? "selected" : ""}>Monospace</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Font Scale</label>
+              <select id="appScale">
+                <option value="0.95" ${Number(r.appearance.fontScale) === 0.95 ? "selected" : ""}>Compact (0.95)</option>
+                <option value="1" ${Number(r.appearance.fontScale) === 1 ? "selected" : ""}>Default (1.00)</option>
+                <option value="1.1" ${Number(r.appearance.fontScale) === 1.1 ? "selected" : ""}>Large (1.10)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnExportJson">Export JSON Backup</button>
+            <label class="btn" style="cursor:pointer;">
+              Import JSON Backup <input type="file" id="fileImportJson" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnSaveRules").addEventListener("click", () => {
+        state.rules = {
+          ...state.rules,
+          breakThresholdHHMM: document.getElementById("rBreakThreshold").value || "05:00",
+          standardBreakMinutes: Number(document.getElementById("rBreakMins").value || 30),
+          holidayCreditHHMM: document.getElementById("rHolidayCredit").value || "08:00",
+          hourlyRate: Number(document.getElementById("rHourlyRate").value || 30),
+          dailyOvertimeThresholdHHMM: document.getElementById("rDailyOt").value || "08:00",
+          overtimeMultiplier: Number(document.getElementById("rOtMult").value || 1.5),
+          overtimeEnabled: document.getElementById("rOtEnabled").checked,
+          reminders: {
+            morningIn: document.getElementById("remMorning").checked,
+            breakCheck: document.getElementById("remBreak").checked,
+            afternoonOut: document.getElementById("remAfternoon").checked,
+            periodSummary: document.getElementById("remSummary").checked
+          },
+          appearance: {
+            accent: document.getElementById("appAccent").value || "#329932",
+            fontFamily: document.getElementById("appFont").value,
+            fontScale: Number(document.getElementById("appScale").value)
+          }
+        };
+        persistState();
+        showToast("Rules saved");
+        render();
+      });
+
+      document.getElementById("btnResetRules").addEventListener("click", () => {
+        state.rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+        persistState();
+        showToast("Default rules restored");
+        render();
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "moelog-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("fileImportJson").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (Array.isArray(parsed.days)) {
+              state = { ...buildInitialState(), ...parsed };
+            } else if (Array.isArray(parsed.timesheetDays)) {
+              const holidayMap = {};
+              (parsed.holidays || []).forEach(h => { holidayMap[h.date] = h.name; });
+              state.days = parsed.timesheetDays.map(d => normalizeDay(d, holidayMap));
+            }
+            persistState();
+            showToast("JSON imported");
+            render();
+          } catch (err) {
+            showToast("Invalid JSON file");
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function renderProfileTab(root) {
+      const p = state.profile;
+      root.innerHTML = `
+        <div class="section-card">
+          <h3>Employee Profile</h3>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <img src="${p.photoDataUrl || ""}" alt="" style="width:56px;height:56px;border-radius:999px;object-fit:cover;background:#e5e7eb;${p.photoDataUrl ? "" : "display:none;"}" id="profImg" />
+            <label class="btn" style="cursor:pointer;">
+              Upload Photo <input type="file" id="profPhoto" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Name</label><input type="text" id="pName" value="${p.employeeName}" /></div>
+            <div class="field"><label>Role</label><input type="text" id="pRole" value="${p.role}" /></div>
+            <div class="field"><label>Location</label><input type="text" id="pLoc" value="${p.location}" /></div>
+            <div class="field"><label>Contact</label><input type="text" id="pContact" value="${p.contact}" /></div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>Employer Details (Top of Period PDF)</h3>
+          <div class="form-grid">
+            <div class="field"><label>Company Name</label><input type="text" id="eName" value="${p.employerName}" /></div>
+            <div class="field"><label>Company Address</label><input type="text" id="eAddr" value="${p.employerAddress}" /></div>
+            <div class="field" style="grid-column:1/-1;"><label>Payroll / Report Note</label><input type="text" id="eNote" value="${p.payrollNote}" /></div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-primary" id="btnSaveProfile">Save Profile &amp; Employer</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("profPhoto").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.profile.photoDataUrl = String(reader.result);
+          persistState();
+          render();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("btnSaveProfile").addEventListener("click", () => {
+        state.profile = {
+          ...state.profile,
+          employeeName: document.getElementById("pName").value,
+          role: document.getElementById("pRole").value,
+          location: document.getElementById("pLoc").value,
+          contact: document.getElementById("pContact").value,
+          employerName: document.getElementById("eName").value,
+          employerAddress: document.getElementById("eAddr").value,
+          payrollNote: document.getElementById("eNote").value
+        };
+        persistState();
+        showToast("Profile saved");
+      });
+    }
+
+    function openPeriodModal(periodLabel) {
+      modalPeriodLabel = periodLabel;
+      renderPeriodModal(periodLabel);
+      document.getElementById("periodModal").classList.add("open");
+    }
+
+    function closePeriodModal() {
+      modalPeriodLabel = null;
+      document.getElementById("periodModal").classList.remove("open");
+    }
+
+    function renderPeriodModal(periodLabel) {
+      const stats = getPeriodStats(periodLabel);
+      const prof = state.profile;
+      const rows = stats.items.map(({ day, metrics }) => `
+        <tr>
+          <td>${day.date}</td>
+          <td>${day.day}</td>
+          <td>${day.status}${day.holidayName ? ` (${day.holidayName})` : ""}</td>
+          <td>${day.morningIn || "-"}</td>
+          <td>${day.morningOut || "-"}</td>
+          <td>${day.afternoonIn || "-"}</td>
+          <td>${day.afternoonOut || "-"}</td>
+          <td><strong>${minutesToHHMM(metrics.loggedMinutes)}</strong></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("periodModalContent").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--accent);padding-bottom:12px;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;">Employer</div>
+            <div style="font-size:16px;font-weight:700;">${prof.employerName || "Employer"}</div>
+            <div style="font-size:13px;color:var(--muted);">${prof.employerAddress || ""}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${prof.payrollNote || ""}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);">Employee</div>
+            <div style="font-size:15px;font-weight:700;">${prof.employeeName || "Employee"}</div>
+            <div style="font-size:12px;color:var(--muted);">${prof.role || ""}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <h3 style="margin:0;">${periodLabel}</h3>
+          <div class="no-print" style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="window.print()">Export PDF</button>
+            <button type="button" class="btn" id="btnCloseModal">Close</button>
+          </div>
+        </div>
+
+        <div class="summary-strip" style="margin-top:12px;">
+          <div class="stat-card"><div class="stat-label">Target</div><div class="stat-value">${minutesToHHMM(stats.targetMinutes)}</div></div>
+          <div class="stat-card"><div class="stat-label">Logged</div><div class="stat-value">${minutesToHHMM(stats.loggedMinutes)}</div></div>
+          <div class="stat-card"><div class="stat-label">Remaining</div><div class="stat-value">${minutesToHHMM(stats.remainingMinutes)}</div></div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Day</th><th>Status</th><th>Morn In</th><th>Morn Out</th><th>Aft In</th><th>Aft Out</th><th>Total</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      document.getElementById("btnCloseModal").addEventListener("click", closePeriodModal);
+    }
+
+    document.getElementById("periodModal").addEventListener("click", (e) => {
+      if (e.target.id === "periodModal") closePeriodModal();
+    });
+
+    render();
+  </script>
+</body>
+</html>
