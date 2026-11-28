@@ -4,8 +4,8 @@
   "display": "standalone",
   "name": "torob417.github",
   "orientation": "any",
-  "scope": "/",
+  "scope": "/.",
   "short_name": "torob417.github",
-  "start_url": "/",
+  "start_url": "./",
   "theme_color": "#04930b"
 }
